@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volume Dashboard</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    margin:20px;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+.tabs{
+    margin-bottom:15px;
+}
+
+button{
+    padding:8px 15px;
+    margin-right:5px;
+    cursor:pointer;
+}
+
+table{
+    border-collapse:collapse;
+    width:100%;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:left;
+}
+
+th{
+    background:#f3f3f3;
+    position:sticky;
+    top:0;
+}
+
+#updated{
+    margin-bottom:15px;
+    color:green;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Volume Dashboard</h1>
+
+<div id="updated"></div>
+
+<div class="tabs">
+    <button onclick="loadSheet('Dashboard_75%')">75%</button>
+    <button onclick="loadSheet('Dashboard_100%')">100%</button>
+    <button onclick="loadSheet('Dashboard_200%')">200%</button>
+</div>
+
+<div id="tableContainer">Loading...</div>
+
+<script>
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbwz2J-X4UmkV4n5axyv7rch7TZtEJqTZChSJn7icfQ95ToNWu82VgUwKfrV5zTwXM6L2A/exec";
+
+let allData = {};
+let currentSheet = "Dashboard_75%";
+
+async function fetchData(){
+
+    const response = await fetch(API_URL);
+    allData = await response.json();
+
+    loadSheet(currentSheet);
+
+    document.getElementById("updated").innerHTML =
+    "Last Updated : " + new Date().toLocaleString();
+}
+
+function loadSheet(sheetName){
+
+    currentSheet = sheetName;
+
+    const data = allData[sheetName];
+
+    if(!data){
+        document.getElementById("tableContainer").innerHTML =
+        "No data found";
+        return;
+    }
+
+    let html = "<table>";
+
+    data.forEach((row,index)=>{
+
+        html += "<tr>";
+
+        row.forEach(cell=>{
+
+            if(index===0){
+                html += `<th>${cell ?? ""}</th>`;
+            }else{
+                html += `<td>${cell ?? ""}</td>`;
+            }
+
+        });
+
+        html += "</tr>";
+    });
+
+    html += "</table>";
+
+    document.getElementById("tableContainer").innerHTML = html;
+}
+
+fetchData();
+
+setInterval(fetchData,30000);
+
+</script>
+
+</body>
+</html>
